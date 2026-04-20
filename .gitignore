@@ -1,0 +1,5 @@
+contracted_rates.xlsx
+rates.json
+*.xlsx
+*.xls
+.DS_Store

@@ -1,0 +1,1365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ability KC — Billing Decision Tool</title>
+  <meta name="description" content="AI-powered billing decision tool for Ability KC — instantly look up contracted rates and CPT codes across 22 payer contracts.">
+  <style>
+    :root {
+      --navy: #1a2744;
+      --navy-mid: #243358;
+      --navy-light: #2e4070;
+      --teal: #2a9d8f;
+      --teal-light: #3db8a8;
+      --teal-pale: #e8f6f4;
+      --white: #ffffff;
+      --gray-50: #f8f9fb;
+      --gray-100: #eef0f4;
+      --gray-200: #d8dce6;
+      --gray-400: #8b93a8;
+      --gray-600: #4a5568;
+      --gray-800: #1a202c;
+      --warn-bg: #fff8e6;
+      --warn-border: #f0b429;
+      --warn-text: #7a5500;
+      --success-bg: #e8f6f4;
+      --success-border: #2a9d8f;
+      --error-bg: #fff0f0;
+      --error-border: #e53e3e;
+      --error-text: #c0392b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--gray-50);
+      color: var(--gray-800);
+      min-height: 100vh;
+    }
+
+    /* ── Header ── */
+    header {
+      background: var(--navy);
+      color: var(--white);
+      padding: 0 24px;
+    }
+    .header-inner {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 20px 0;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .logo-mark {
+      width: 40px;
+      height: 40px;
+      background: var(--teal);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 800;
+      color: white;
+      flex-shrink: 0;
+    }
+    .header-text h1 {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+    }
+    .header-text p {
+      font-size: 13px;
+      color: rgba(255,255,255,0.6);
+      margin-top: 1px;
+    }
+    .demo-badge {
+      margin-left: auto;
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.2);
+      color: rgba(255,255,255,0.8);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 20px;
+    }
+
+    /* ── Main layout ── */
+    main {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 28px 24px 60px;
+    }
+
+    /* ── Mode tabs ── */
+    .mode-tabs {
+      display: flex;
+      background: var(--white);
+      border: 1px solid var(--gray-200);
+      border-radius: 12px;
+      padding: 5px;
+      gap: 4px;
+      margin-bottom: 24px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    }
+    .mode-tab {
+      flex: 1;
+      padding: 11px 16px;
+      border: none;
+      background: transparent;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--gray-400);
+      transition: all 0.15s;
+      text-align: center;
+    }
+    .mode-tab.active {
+      background: var(--navy);
+      color: var(--white);
+      box-shadow: 0 2px 6px rgba(26,39,68,0.3);
+    }
+    .mode-tab:hover:not(.active) {
+      color: var(--navy);
+      background: var(--gray-50);
+    }
+
+    /* ── Form card ── */
+    .form-card {
+      background: var(--white);
+      border: 1px solid var(--gray-200);
+      border-radius: 14px;
+      padding: 28px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+      margin-bottom: 20px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    .form-row.three {
+      grid-template-columns: 1fr 1fr 1fr;
+    }
+    .form-row.single {
+      grid-template-columns: 1fr;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--gray-600);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+    select, input[type="text"] {
+      padding: 10px 14px;
+      border: 1.5px solid var(--gray-200);
+      border-radius: 8px;
+      font-size: 14px;
+      color: var(--gray-800);
+      background: var(--white);
+      transition: border-color 0.15s, box-shadow 0.15s;
+      width: 100%;
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%238b93a8' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      padding-right: 32px;
+    }
+    input[type="text"] {
+      background-image: none;
+      padding-right: 14px;
+    }
+    select:focus, input[type="text"]:focus {
+      outline: none;
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px rgba(42,157,143,0.12);
+    }
+
+    /* Subplan selector */
+    .subplan-group {
+      display: none;
+    }
+    .subplan-group.visible {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    /* ── Lookup button ── */
+    .lookup-btn {
+      display: block;
+      width: 100%;
+      padding: 14px;
+      background: var(--teal);
+      color: var(--white);
+      border: none;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 6px;
+      transition: background 0.15s, transform 0.1s;
+      letter-spacing: 0.2px;
+    }
+    .lookup-btn:hover {
+      background: var(--teal-light);
+    }
+    .lookup-btn:active {
+      transform: scale(0.99);
+    }
+
+    /* ── Results panel ── */
+    #results {
+      display: none;
+    }
+    #results.visible {
+      display: block;
+    }
+
+    /* Decision steps */
+    .decision-trail {
+      background: var(--white);
+      border: 1px solid var(--gray-200);
+      border-radius: 14px;
+      padding: 24px 28px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+      margin-bottom: 20px;
+    }
+    .decision-trail h3 {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--gray-400);
+      margin-bottom: 16px;
+    }
+    .step {
+      display: flex;
+      gap: 14px;
+      position: relative;
+      padding-bottom: 18px;
+    }
+    .step:last-child {
+      padding-bottom: 0;
+    }
+    .step:not(:last-child)::before {
+      content: '';
+      position: absolute;
+      left: 15px;
+      top: 32px;
+      bottom: 0;
+      width: 2px;
+      background: var(--gray-100);
+    }
+    .step-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+    .step-icon.check { background: var(--teal-pale); }
+    .step-icon.warn  { background: #fff8e6; }
+    .step-icon.info  { background: var(--gray-100); }
+    .step-icon.block { background: #fff0f0; }
+    .step-body {
+      flex: 1;
+      padding-top: 5px;
+    }
+    .step-body strong {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--gray-800);
+      line-height: 1.3;
+    }
+    .step-body span {
+      font-size: 13px;
+      color: var(--gray-600);
+      line-height: 1.5;
+    }
+
+    /* Result cards */
+    .result-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .result-card {
+      background: var(--white);
+      border: 1px solid var(--gray-200);
+      border-radius: 14px;
+      padding: 22px 24px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+    .result-card.full-width {
+      grid-column: 1 / -1;
+    }
+    .result-card.highlight {
+      background: var(--navy);
+      color: var(--white);
+      border-color: var(--navy);
+    }
+    .result-card.warn-card {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+    }
+    .result-card.block-card {
+      background: var(--error-bg);
+      border-color: var(--error-border);
+    }
+    .card-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--gray-400);
+      margin-bottom: 6px;
+    }
+    .result-card.highlight .card-label {
+      color: rgba(255,255,255,0.5);
+    }
+    .result-card.warn-card .card-label {
+      color: var(--warn-text);
+      opacity: 0.7;
+    }
+    .card-value {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--navy);
+      letter-spacing: -0.5px;
+      line-height: 1.1;
+    }
+    .result-card.highlight .card-value {
+      color: var(--teal-light);
+    }
+    .card-sub {
+      font-size: 13px;
+      color: var(--gray-600);
+      margin-top: 4px;
+    }
+    .result-card.highlight .card-sub {
+      color: rgba(255,255,255,0.6);
+    }
+
+    /* Notes block */
+    .notes-block {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      border-radius: 10px;
+      padding: 16px 18px;
+      margin-bottom: 20px;
+    }
+    .notes-block-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--warn-text);
+      margin-bottom: 8px;
+    }
+    .notes-block ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .notes-block li {
+      font-size: 13.5px;
+      color: var(--warn-text);
+      padding-left: 20px;
+      position: relative;
+      line-height: 1.4;
+    }
+    .notes-block li::before {
+      content: '⚠';
+      position: absolute;
+      left: 0;
+      font-size: 12px;
+    }
+
+    /* BCBS sub-plan results */
+    .bcbs-plans-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+    }
+    .bcbs-plans-table th {
+      text-align: left;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--gray-400);
+      padding: 6px 10px;
+      border-bottom: 1px solid var(--gray-100);
+    }
+    .bcbs-plans-table td {
+      padding: 10px 10px;
+      font-size: 14px;
+      border-bottom: 1px solid var(--gray-100);
+      vertical-align: middle;
+    }
+    .bcbs-plans-table tr:last-child td {
+      border-bottom: none;
+    }
+    .bcbs-plans-table .rate-cell {
+      font-weight: 700;
+      color: var(--navy);
+    }
+    .no-perdiem-badge {
+      display: inline-block;
+      background: #fff0f0;
+      color: var(--error-text);
+      border: 1px solid var(--error-border);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 20px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .perdiem-badge {
+      display: inline-block;
+      background: var(--teal-pale);
+      color: #1a6e64;
+      border: 1px solid var(--teal);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 20px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    /* Divider */
+    .section-divider {
+      height: 1px;
+      background: var(--gray-100);
+      margin: 24px 0;
+    }
+
+    /* No-data state */
+    .no-data {
+      text-align: center;
+      padding: 32px;
+      color: var(--gray-400);
+      font-size: 14px;
+    }
+    .no-data svg {
+      margin-bottom: 12px;
+      opacity: 0.4;
+    }
+
+    /* Quick reference strip */
+    .quick-ref {
+      background: var(--navy);
+      border-radius: 14px;
+      padding: 22px 28px;
+      color: white;
+      margin-top: 32px;
+    }
+    .quick-ref h3 {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.7px;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.5);
+      margin-bottom: 14px;
+    }
+    .ref-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 10px;
+    }
+    .ref-item {
+      background: rgba(255,255,255,0.07);
+      border-radius: 8px;
+      padding: 10px 14px;
+    }
+    .ref-item .ref-payer {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--teal-light);
+      margin-bottom: 3px;
+    }
+    .ref-item .ref-rule {
+      font-size: 12px;
+      color: rgba(255,255,255,0.6);
+      line-height: 1.4;
+    }
+
+    /* Responsive */
+    @media (max-width: 640px) {
+      .form-row, .form-row.three, .result-grid {
+        grid-template-columns: 1fr;
+      }
+      .result-card.full-width {
+        grid-column: 1;
+      }
+      .header-inner { flex-wrap: wrap; }
+      .demo-badge { margin-left: 0; }
+      main { padding: 20px 16px 48px; }
+      .form-card { padding: 20px; }
+      .card-value { font-size: 22px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="logo-mark">A</div>
+    <div class="header-text">
+      <h1>Ability KC — Billing Decision Tool</h1>
+      <p>Contracted rate lookup across 22 payer contracts</p>
+    </div>
+    <span class="demo-badge">Demo</span>
+  </div>
+</header>
+
+<main>
+
+  <!-- Mode tabs -->
+  <div class="mode-tabs">
+    <button class="mode-tab active" onclick="setMode('perdiem')" id="tab-perdiem">Per Diem Lookup (931 / 932)</button>
+    <button class="mode-tab" onclick="setMode('cpt')" id="tab-cpt">Individual CPT Code Lookup</button>
+  </div>
+
+  <!-- Per Diem Form -->
+  <div id="form-perdiem" class="form-card">
+    <div class="form-row three">
+      <div class="form-group">
+        <label for="pd-state">State</label>
+        <select id="pd-state" onchange="updatePayers('perdiem')">
+          <option value="">— Select state —</option>
+          <option value="KS">Kansas (KS)</option>
+          <option value="MO">Missouri (MO)</option>
+          <option value="any">Multi-state / Unknown</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="pd-payer">Payer</label>
+        <select id="pd-payer" onchange="onPayerChange('perdiem')">
+          <option value="">— Select state first —</option>
+        </select>
+      </div>
+      <div class="form-group subplan-group" id="pd-subplan-group">
+        <label for="pd-subplan">BCBS Plan</label>
+        <select id="pd-subplan">
+          <option value="bcbs_kc">BCBS Kansas City (55%)</option>
+          <option value="bcbs_ooa">BCBS Out of Area (80%)</option>
+          <option value="bcbs_pcb">Preferred Care Blue (55%)</option>
+          <option value="bcbs_bc">Blue Care / Blue Select (46%)</option>
+          <option value="bcbs_teamsters">BCBS Teamsters Union (80%)</option>
+          <option value="bcbs_federal">BCBS Federal (55%)</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label for="pd-age">Patient Age</label>
+        <select id="pd-age">
+          <option value="adult">Adult (21+)</option>
+          <option value="child">Child / Pediatric (under 21)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="pd-revcode">Revenue Code</label>
+        <select id="pd-revcode">
+          <option value="932">932 — Full Day</option>
+          <option value="931">931 — Partial Day</option>
+        </select>
+      </div>
+    </div>
+    <button class="lookup-btn" onclick="lookup('perdiem')">Look Up Rate →</button>
+  </div>
+
+  <!-- CPT Form -->
+  <div id="form-cpt" class="form-card" style="display:none">
+    <div class="form-row">
+      <div class="form-group">
+        <label for="cpt-payer">Payer</label>
+        <select id="cpt-payer" onchange="onPayerChange('cpt')">
+          <option value="">— Select payer —</option>
+        </select>
+      </div>
+      <div class="form-group subplan-group" id="cpt-subplan-group">
+        <label for="cpt-subplan">BCBS Plan</label>
+        <select id="cpt-subplan">
+          <option value="bcbs_kc">BCBS Kansas City (55%)</option>
+          <option value="bcbs_ooa">BCBS Out of Area (80%)</option>
+          <option value="bcbs_pcb">Preferred Care Blue (55%)</option>
+          <option value="bcbs_bc">Blue Care / Blue Select (46%)</option>
+          <option value="bcbs_teamsters">BCBS Teamsters Union (80%)</option>
+          <option value="bcbs_federal">BCBS Federal (55%)</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label for="cpt-code-select">CPT Code (select)</label>
+        <select id="cpt-code-select" onchange="syncCptInput()">
+          <option value="">— Select or type below —</option>
+          <optgroup label="Speech Therapy">
+            <option value="92507">92507 — SP Treatment 60m</option>
+            <option value="92508">92508 — SP Group 60m</option>
+            <option value="92522">92522 — SP Production Eval 60m</option>
+            <option value="92523">92523 — SP Eval 60m</option>
+            <option value="92526">92526 — Dysphagia Tx 60m</option>
+            <option value="92610">92610 — Swallow Eval 60m</option>
+            <option value="96105">96105 — Aphasia Eval</option>
+          </optgroup>
+          <optgroup label="Physical Therapy">
+            <option value="97032">97032 — Electrical Stim 15m</option>
+            <option value="97035">97035 — Ultrasound 15m</option>
+            <option value="97110">97110 — Therapeutic Exercise 15m</option>
+            <option value="97112">97112 — Neuromuscular Re-ed 15m</option>
+            <option value="97113">97113 — Aquatic Therapy 15m</option>
+            <option value="97116">97116 — Gait Training 15m</option>
+            <option value="97124">97124 — Massage 15m</option>
+            <option value="97140">97140 — Manual Therapy 15m</option>
+            <option value="97150">97150 — Multi-Disc Therapy Group 1hr</option>
+            <option value="97161">97161 — PT Eval / Low 60m</option>
+            <option value="97162">97162 — PT Eval / Moderate 60m</option>
+            <option value="97163">97163 — PT Eval / High 60m</option>
+            <option value="97164">97164 — PT Re-Eval 60m</option>
+          </optgroup>
+          <optgroup label="Occupational Therapy">
+            <option value="97165">97165 — OT Eval / Low 60m</option>
+            <option value="97166">97166 — OT Eval / Moderate 60m</option>
+            <option value="97167">97167 — OT Eval / High 60m</option>
+            <option value="97168">97168 — OT Re-Eval 60m</option>
+            <option value="97530">97530 — Functional Activity 15m</option>
+            <option value="97535">97535 — Self Care 15m</option>
+            <option value="97542">97542 — Wheelchair Mgmt 15m</option>
+            <option value="97760">97760 — Orthotic Eval / Fit / Training 15m</option>
+            <option value="97761">97761 — Prosthetic Training 15m</option>
+            <option value="97763">97763 — Orthotic Adjustment 15m</option>
+          </optgroup>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="cpt-code-input">Or type CPT code</label>
+        <input type="text" id="cpt-code-input" placeholder="e.g. 97110" maxlength="10" oninput="syncCptSelect()">
+      </div>
+    </div>
+    <button class="lookup-btn" onclick="lookup('cpt')">Look Up Rate →</button>
+  </div>
+
+  <!-- Results -->
+  <div id="results"></div>
+
+  <!-- Quick Reference -->
+  <div class="quick-ref">
+    <h3>Quick Reference — Key Payer Rules</h3>
+    <div class="ref-grid">
+      <div class="ref-item">
+        <div class="ref-payer">CIGNA (all plans)</div>
+        <div class="ref-rule">No per diem accepted. Bills CPT only at 75% of billed charges.</div>
+      </div>
+      <div class="ref-item">
+        <div class="ref-payer">Medicare / Medicare Adv</div>
+        <div class="ref-rule">Per diems carved out. CPT-based fee schedule only.</div>
+      </div>
+      <div class="ref-item">
+        <div class="ref-payer">Aetna Commercial</div>
+        <div class="ref-rule">Accepts per diem. Currently paying ~33% of billed CPT charges.</div>
+      </div>
+      <div class="ref-item">
+        <div class="ref-payer">BCBS (commercial)</div>
+        <div class="ref-rule">6 sub-plans. KC/PCB/Federal = 55%, OOA/Teamsters = 80%, BC/BS = 46%.</div>
+      </div>
+      <div class="ref-item">
+        <div class="ref-payer">Healthy Blue KS</div>
+        <div class="ref-rule">Pays 100% of KS Medicaid fee schedule. Per diem: 932=$650, 931=$325.</div>
+      </div>
+      <div class="ref-item">
+        <div class="ref-payer">Healthy Blue MO</div>
+        <div class="ref-rule">Pays per MO Medicaid fee schedule. Per diem: 932=$625, 931=$325.</div>
+      </div>
+      <div class="ref-item">
+        <div class="ref-payer">UHC Commercial</div>
+        <div class="ref-rule">CPT = $200 per unit. No per diem.</div>
+      </div>
+      <div class="ref-item">
+        <div class="ref-payer">UHC Community KS</div>
+        <div class="ref-rule">KS Medicaid schedule. Full day=$680, Partial=$457.</div>
+      </div>
+      <div class="ref-item">
+        <div class="ref-payer">Home State Health Plan</div>
+        <div class="ref-rule">CPT = MO Medicaid. Full day=$650, Partial=$450.</div>
+      </div>
+      <div class="ref-item">
+        <div class="ref-payer">TriCare</div>
+        <div class="ref-rule">5% discount on VA fee schedule. No per diem.</div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<script>
+// ─────────────────────────────────────────────
+// Data loading
+// ─────────────────────────────────────────────
+
+let RATES = null;
+
+async function loadData() {
+  try {
+    const resp = await fetch('./rates.json');
+    RATES = await resp.json();
+  } catch(e) {
+    // rates.json not available (file:// protocol) — use embedded fallback
+    RATES = EMBEDDED_RATES;
+  }
+  populateAllPayers();
+}
+
+// ─────────────────────────────────────────────
+// Payer config — defines all selectable payers
+// ─────────────────────────────────────────────
+
+const PAYER_CONFIG = [
+  // key, label, states, ratesKey, type, notes, acceptsPerDiem
+  { key: 'aetna',               label: 'Aetna Commercial',           states: ['KS','MO'], ratesKey: 'aetna',                  acceptsPerDiem: true,  isBCBS: false },
+  { key: 'aetna_medicare',      label: 'Aetna Medicare',             states: ['KS','MO'], ratesKey: 'aetna_medicare',         acceptsPerDiem: false, isBCBS: false, note: 'Aetna Medicare pays per Medicare fee schedule. Per diems are CARVED OUT.' },
+  { key: 'bcbs',                label: 'BCBS (Blue Cross Blue Shield)',states: ['KS','MO'], ratesKey: 'bcbs',                  acceptsPerDiem: 'partial', isBCBS: true },
+  { key: 'bcbs_medicare_advantage', label: 'BCBS Medicare Advantage',states: ['KS','MO'], ratesKey: 'bcbs_medicare_advantage', acceptsPerDiem: false, isBCBS: false, note: 'BCBS Medicare Advantage pays per Medicare fee schedule. No per diem.' },
+  { key: 'cigna_commercial',    label: 'CIGNA Commercial',           states: ['KS','MO'], ratesKey: 'cigna_commercial',       acceptsPerDiem: false, isBCBS: false, note: 'CIGNA no longer accepts per diem billing. Pays 75% of billed CPT charges.' },
+  { key: 'cigna_medicare_adv',  label: 'CIGNA Medicare Advantage',   states: ['KS','MO'], ratesKey: 'cigna_medicare_adv',    acceptsPerDiem: false, isBCBS: false, note: 'No claims since Feb 2024. No contracted rates on file.' },
+  { key: 'healthy_blue_ks',     label: 'Healthy Blue KS',            states: ['KS'],      ratesKey: 'healthy_blue_ks',       acceptsPerDiem: true,  isBCBS: false, note: 'Pays 100% of KS Medicaid fee schedule.' },
+  { key: 'healthy_blue_mo',     label: 'Healthy Blue MO',            states: ['MO'],      ratesKey: 'healthy_blue_mo',       acceptsPerDiem: true,  isBCBS: false, note: 'Pays per Missouri Medicaid fee schedule.' },
+  { key: 'home_state',          label: 'Home State Health Plan',     states: ['MO'],      ratesKey: 'home_state',            acceptsPerDiem: true,  isBCBS: false, note: 'CPT = MO Medicaid fee schedule. Full Day = $650. Partial Day = $450.' },
+  { key: 'humana_commercial',   label: 'Humana Commercial',          states: ['KS','MO'], ratesKey: 'humana_commercial',     acceptsPerDiem: true,  isBCBS: false },
+  { key: 'humana_medicare',     label: 'Humana Medicare',            states: ['KS','MO'], ratesKey: 'humana_medicare',      acceptsPerDiem: false, isBCBS: false, note: 'Humana Medicare follows Medicare fee schedule. No per diem.' },
+  { key: 'kansas_medicaid',     label: 'Kansas Medicaid',            states: ['KS'],      ratesKey: 'kansas_medicaid',      acceptsPerDiem: false, isBCBS: false, note: 'Pays per KS Medicaid fee schedule. Specific rates not on file.' },
+  { key: 'medicare',            label: 'Medicare (Traditional)',      states: ['KS','MO'], ratesKey: 'medicare',             acceptsPerDiem: false, isBCBS: false, note: 'Medicare carves out per diems. CPT-based fee schedule only.' },
+  { key: 'missouri_medicaid',   label: 'Missouri Medicaid',          states: ['MO'],      ratesKey: 'missouri_medicaid',    acceptsPerDiem: false, isBCBS: false, note: 'Pays per MO Medicaid fee schedule. Specific rates not on file.' },
+  { key: 'tricare',             label: 'TriCare / TriWest',          states: ['KS','MO'], ratesKey: 'tricare',              acceptsPerDiem: false, isBCBS: false, note: 'Pays 100% of TriCare fee schedule (5% discount on VA rates). No per diem.' },
+  { key: 'uhc_commercial',      label: 'UHC Commercial',             states: ['KS','MO'], ratesKey: 'uhc_commercial',       acceptsPerDiem: false, isBCBS: false, note: 'UHC Commercial: CPT = $200 per unit. No per diem.' },
+  { key: 'uhc_community_ks',    label: 'UHC Community Plan KS',      states: ['KS'],      ratesKey: 'uhc_community_ks',     acceptsPerDiem: true,  isBCBS: false, note: 'KS Medicaid fee schedule. Full Day = $680. Partial Day = $457.' },
+  { key: 'uhc_community_mo',    label: 'UHC Community Plan MO',      states: ['MO'],      ratesKey: 'uhc_community_mo',     acceptsPerDiem: true,  isBCBS: false, note: 'CPT = MO Medicaid fee schedule.' },
+  { key: 'uhc_medicare',        label: 'UHC Medicare',               states: ['KS','MO'], ratesKey: 'uhc_medicare',         acceptsPerDiem: false, isBCBS: false, note: 'UHC Medicare pays per Medicare fee schedule.' },
+  { key: 'work_comp',           label: 'Work Comp',                  states: ['KS','MO'], ratesKey: 'work_comp',            acceptsPerDiem: true,  isBCBS: false, note: 'CorVel: 80% of billed charges. Paradigm: contracted individually.' },
+];
+
+const BCBS_SUBPLANS = {
+  bcbs_kc:        { label: 'BCBS Kansas City',           pct: 55 },
+  bcbs_ooa:       { label: 'BCBS Out of Area',           pct: 80 },
+  bcbs_pcb:       { label: 'Preferred Care Blue',        pct: 55 },
+  bcbs_bc:        { label: 'Blue Care / Blue Select',    pct: 46 },
+  bcbs_teamsters: { label: 'BCBS Teamsters Union',       pct: 80 },
+  bcbs_federal:   { label: 'BCBS Federal',               pct: 55 },
+};
+
+// ─────────────────────────────────────────────
+// UI init
+// ─────────────────────────────────────────────
+
+function populateAllPayers() {
+  populateCPTPayers();
+}
+
+function updatePayers(mode) {
+  if (mode !== 'perdiem') return;
+  const state = document.getElementById('pd-state').value;
+  const sel = document.getElementById('pd-payer');
+  sel.innerHTML = '<option value="">— Select payer —</option>';
+  PAYER_CONFIG.forEach(p => {
+    if (!state || state === 'any' || p.states.includes(state)) {
+      const opt = document.createElement('option');
+      opt.value = p.key;
+      opt.textContent = p.label;
+      sel.appendChild(opt);
+    }
+  });
+  document.getElementById('pd-subplan-group').classList.remove('visible');
+  clearResults();
+}
+
+function populateCPTPayers() {
+  const sel = document.getElementById('cpt-payer');
+  sel.innerHTML = '<option value="">— Select payer —</option>';
+  PAYER_CONFIG.forEach(p => {
+    const opt = document.createElement('option');
+    opt.value = p.key;
+    opt.textContent = p.label;
+    sel.appendChild(opt);
+  });
+}
+
+function onPayerChange(mode) {
+  const payerKey = document.getElementById(mode === 'perdiem' ? 'pd-payer' : 'cpt-payer').value;
+  const payer = PAYER_CONFIG.find(p => p.key === payerKey);
+  const subplanGroup = document.getElementById(mode === 'perdiem' ? 'pd-subplan-group' : 'cpt-subplan-group');
+  if (payer && payer.isBCBS) {
+    subplanGroup.classList.add('visible');
+  } else {
+    subplanGroup.classList.remove('visible');
+  }
+  clearResults();
+}
+
+function syncCptInput() {
+  const sel = document.getElementById('cpt-code-select');
+  document.getElementById('cpt-code-input').value = sel.value;
+}
+function syncCptSelect() {
+  const val = document.getElementById('cpt-code-input').value.trim();
+  const sel = document.getElementById('cpt-code-select');
+  // Try to find matching option
+  let found = false;
+  for (let opt of sel.options) {
+    if (opt.value === val) { sel.value = val; found = true; break; }
+  }
+  if (!found) sel.value = '';
+}
+
+// ─────────────────────────────────────────────
+// Mode switching
+// ─────────────────────────────────────────────
+
+let currentMode = 'perdiem';
+
+function setMode(mode) {
+  currentMode = mode;
+  document.getElementById('tab-perdiem').classList.toggle('active', mode === 'perdiem');
+  document.getElementById('tab-cpt').classList.toggle('active', mode === 'cpt');
+  document.getElementById('form-perdiem').style.display = mode === 'perdiem' ? 'block' : 'none';
+  document.getElementById('form-cpt').style.display = mode === 'cpt' ? 'block' : 'none';
+  clearResults();
+}
+
+function clearResults() {
+  const el = document.getElementById('results');
+  el.innerHTML = '';
+  el.classList.remove('visible');
+}
+
+// ─────────────────────────────────────────────
+// Main lookup
+// ─────────────────────────────────────────────
+
+function lookup(mode) {
+  clearResults();
+
+  if (mode === 'perdiem') {
+    lookupPerDiem();
+  } else {
+    lookupCPT();
+  }
+}
+
+function lookupPerDiem() {
+  const state   = document.getElementById('pd-state').value;
+  const payerKey = document.getElementById('pd-payer').value;
+  const ageVal  = document.getElementById('pd-age').value;
+  const revCode = document.getElementById('pd-revcode').value;
+  const subplanKey = document.getElementById('pd-subplan').value;
+
+  if (!payerKey) {
+    alert('Please select a payer.');
+    return;
+  }
+
+  const payer = PAYER_CONFIG.find(p => p.key === payerKey);
+  const steps = [];
+  const notes = [];
+  let resultCards = [];
+  let isBCBS = payer.isBCBS;
+
+  // Step 1: payer identified
+  steps.push({
+    icon: 'info', iconChar: '🏥',
+    title: `Payer: ${payer.label}`,
+    body: `State: ${state || 'Multi-state'} · Patient: ${ageVal === 'adult' ? 'Adult (21+)' : 'Child / Pediatric'} · Rev Code: ${revCode} — ${revCode === '932' ? 'Full Day' : 'Partial Day'}`
+  });
+
+  // Step 2: per diem check
+  if (payer.acceptsPerDiem === false) {
+    steps.push({
+      icon: 'block', iconChar: '🚫',
+      title: 'Per diem billing not accepted',
+      body: payer.note || 'This payer does not accept per diem revenue codes (931/932).'
+    });
+    notes.push(payer.note || 'This payer does not accept per diem billing.');
+
+    renderResults(steps, notes, [{
+      type: 'block',
+      label: 'Per Diem Status',
+      value: 'NOT ACCEPTED',
+      sub: 'Switch to individual CPT code billing',
+      fullWidth: true,
+    }]);
+    return;
+  }
+
+  if (payer.acceptsPerDiem === 'partial') {
+    steps.push({
+      icon: 'warn', iconChar: '⚠️',
+      title: 'BCBS per diem acceptance varies by sub-plan',
+      body: 'Teamsters Union and Federal plans do NOT accept per diem. All other BCBS plans do.'
+    });
+  } else {
+    steps.push({
+      icon: 'check', iconChar: '✓',
+      title: 'Per diem billing accepted',
+      body: `Rev code ${revCode} (${revCode === '932' ? 'Full Day' : 'Partial Day'}) is accepted by this payer.`
+    });
+  }
+
+  if (payer.note) notes.push(payer.note);
+
+  // Step 3: get rate
+  const codeKey = `${revCode} ${ageVal === 'adult' ? 'Adult' : 'Child'}`;
+  const payerRates = RATES && RATES.payers[payer.ratesKey];
+
+  if (isBCBS) {
+    // Show all BCBS sub-plans
+    const codeData = payerRates && payerRates.codes && payerRates.codes[codeKey];
+    const billedRate = codeData ? codeData.billed_rate : (revCode === '932' ? 1485.95 : 970.2);
+    steps.push({
+      icon: 'info', iconChar: '📋',
+      title: 'BCBS — rates vary by sub-plan',
+      body: 'Showing all 6 BCBS commercial plans. Teamsters and Federal do not accept per diem (CPT billing only).'
+    });
+    notes.push('BCBS contract rates from 2004 — currently renegotiating. All pay rate percentages per Cynthia.');
+
+    const subplanRows = Object.entries(BCBS_SUBPLANS).map(([spKey, sp]) => {
+      const rate = codeData && codeData.sub_plans ? codeData.sub_plans[spKey] : null;
+      const isNoPerdiem = (spKey === 'bcbs_teamsters' || spKey === 'bcbs_federal') && (revCode === '932' || revCode === '931');
+      const subplanData = codeData && codeData.sub_plans;
+      const actualRate = subplanData ? subplanData[spKey] : null;
+      return { key: spKey, label: sp.label, pct: sp.pct, rate: actualRate, noPerdiem: isNoPerdiem };
+    });
+
+    renderResults(steps, notes, [], subplanRows, billedRate, codeKey);
+    return;
+  }
+
+  // Non-BCBS per diem
+  const codeData = payerRates && payerRates.codes && payerRates.codes[codeKey];
+  let contractedRate = null;
+  let billedRate = null;
+
+  if (codeData) {
+    contractedRate = codeData.contracted_rate;
+    billedRate = codeData.billed_rate;
+  }
+
+  // Override with known rules if data is null
+  if (contractedRate === null) {
+    if (payer.key === 'uhc_community_ks') {
+      contractedRate = revCode === '932' ? 680 : 457;
+    } else if (payer.key === 'uhc_community_mo') {
+      contractedRate = revCode === '932' ? 625 : 325; // MO Medicaid
+    } else if (payer.key === 'home_state') {
+      contractedRate = revCode === '932' ? 650 : 450;
+    } else if (payer.key === 'humana_commercial') {
+      // No specific contracted rates on file
+    } else if (payer.key === 'work_comp') {
+      contractedRate = billedRate ? billedRate * 0.8 : null;
+      notes.push('CorVel: 80% of billed charges. Paradigm: individually contracted.');
+    }
+  }
+
+  // Rate found
+  if (contractedRate && typeof contractedRate === 'number') {
+    steps.push({
+      icon: 'check', iconChar: '💰',
+      title: `Contracted Rate: $${contractedRate.toFixed(2)}`,
+      body: `${codeKey} · ${revCode === '932' ? 'Full Day' : 'Partial Day'}`
+    });
+
+    const pctOfBilled = billedRate ? ((contractedRate / billedRate) * 100).toFixed(0) : null;
+    resultCards = [
+      { type: 'highlight', label: 'Contracted Rate', value: `$${contractedRate.toFixed(2)}`, sub: `Rev Code ${revCode} · ${ageVal === 'adult' ? 'Adult' : 'Child'}` },
+      billedRate ? { type: 'normal', label: 'AKC Billed Rate', value: `$${billedRate.toFixed(2)}`, sub: pctOfBilled ? `Contracted = ${pctOfBilled}% of billed` : '' } : null,
+    ].filter(Boolean);
+  } else {
+    steps.push({
+      icon: 'warn', iconChar: '📭',
+      title: 'Specific rate not on file',
+      body: payer.note || 'Contracted rate data not available. Contact billing team.'
+    });
+    resultCards = [{
+      type: 'warn',
+      label: 'Rate Status',
+      value: 'Not on file',
+      sub: 'Refer to payer contract or billing team',
+      fullWidth: true,
+    }];
+  }
+
+  renderResults(steps, notes, resultCards);
+}
+
+function lookupCPT() {
+  const payerKey = document.getElementById('cpt-payer').value;
+  const cptCode  = (document.getElementById('cpt-code-input').value.trim() ||
+                    document.getElementById('cpt-code-select').value).trim();
+  const subplanKey = document.getElementById('cpt-subplan').value;
+
+  if (!payerKey) { alert('Please select a payer.'); return; }
+  if (!cptCode)  { alert('Please enter or select a CPT code.'); return; }
+
+  const payer = PAYER_CONFIG.find(p => p.key === payerKey);
+  const steps = [];
+  const notes = [];
+  let resultCards = [];
+
+  steps.push({
+    icon: 'info', iconChar: '🔍',
+    title: `CPT Lookup: ${cptCode}`,
+    body: `Payer: ${payer.label}`
+  });
+
+  if (payer.note) notes.push(payer.note);
+
+  const payerRates = RATES && RATES.payers[payer.ratesKey];
+  const codeData = payerRates && payerRates.codes && payerRates.codes[String(cptCode)];
+
+  if (payer.isBCBS && codeData) {
+    const sp = BCBS_SUBPLANS[subplanKey];
+    const rate = codeData.sub_plans ? codeData.sub_plans[subplanKey] : null;
+    const billedRate = codeData.billed_rate;
+
+    steps.push({
+      icon: 'info', iconChar: '📋',
+      title: `BCBS Sub-plan: ${sp ? sp.label : subplanKey}`,
+      body: sp ? `Pays ${sp.pct}% of billed charges` : ''
+    });
+
+    if (rate) {
+      steps.push({
+        icon: 'check', iconChar: '💰',
+        title: `Contracted Rate: $${rate.toFixed(2)}`,
+        body: codeData.description || ''
+      });
+      const pctOfBilled = billedRate ? ((rate / billedRate) * 100).toFixed(0) : null;
+      resultCards = [
+        { type: 'highlight', label: 'Contracted Rate', value: `$${rate.toFixed(2)}`, sub: `${sp ? sp.label : subplanKey} · ${sp ? sp.pct + '% of billed' : ''}` },
+        billedRate ? { type: 'normal', label: 'AKC Billed Rate', value: `$${billedRate.toFixed(2)}`, sub: pctOfBilled ? `= ${pctOfBilled}% of billed` : '' } : null,
+        { type: 'normal', label: 'CPT Description', value: codeData.description || '—', sub: '' },
+      ].filter(Boolean);
+    } else {
+      resultCards = [{ type: 'warn', label: 'Rate', value: 'Not on file', sub: 'Check payer contract', fullWidth: true }];
+    }
+
+  } else if (codeData) {
+    const contractedRate = codeData.contracted_rate;
+    const paidRate = codeData.paid_rate;
+    const billedRate = codeData.billed_rate;
+    const desc = codeData.description;
+
+    // Special rule: CIGNA pays 75% of billed
+    let effectiveRate = contractedRate;
+    if (payer.key === 'cigna_commercial' && !contractedRate && billedRate) {
+      effectiveRate = billedRate * 0.75;
+      notes.push('CIGNA pays 75% of billed charges. No per diem accepted.');
+    }
+    // UHC Commercial: $200 per unit
+    if (payer.key === 'uhc_commercial') {
+      effectiveRate = 200;
+      notes.push('UHC Commercial pays $200 per unit regardless of CPT code.');
+    }
+
+    if (typeof effectiveRate === 'number') {
+      steps.push({
+        icon: 'check', iconChar: '💰',
+        title: `Contracted Rate: $${effectiveRate.toFixed(2)}`,
+        body: desc || ''
+      });
+      const pctOfBilled = billedRate ? ((effectiveRate / billedRate) * 100).toFixed(0) : null;
+      resultCards = [
+        { type: 'highlight', label: 'Contracted Rate', value: `$${effectiveRate.toFixed(2)}`, sub: desc || '' },
+        billedRate ? { type: 'normal', label: 'AKC Billed Rate', value: `$${billedRate.toFixed(2)}`, sub: pctOfBilled ? `Contracted = ${pctOfBilled}% of billed` : '' } : null,
+        paidRate && typeof paidRate === 'number' ? { type: 'normal', label: 'Paid Rate (actual)', value: `$${paidRate.toFixed(2)}`, sub: 'From paid claims data' } : null,
+      ].filter(Boolean);
+    } else if (typeof effectiveRate === 'string') {
+      steps.push({ icon: 'info', iconChar: '📄', title: 'Rate Note', body: effectiveRate });
+      resultCards = [{ type: 'warn', label: 'Contracted Rate', value: effectiveRate, sub: '', fullWidth: true }];
+    } else {
+      steps.push({ icon: 'warn', iconChar: '📭', title: 'No rate on file', body: 'Contact billing team.' });
+      resultCards = [{ type: 'warn', label: 'Rate', value: 'Not on file', sub: 'Check payer contract', fullWidth: true }];
+    }
+
+    if (codeData.notes) notes.push(codeData.notes);
+    if (codeData.paid_note && typeof codeData.paid_note === 'string') notes.push(codeData.paid_note);
+  } else {
+    // Special cases where there's no row in the Excel but we know the rule
+    if (payer.key === 'uhc_commercial') {
+      resultCards = [{ type: 'highlight', label: 'Contracted Rate', value: '$200.00', sub: 'Per unit — all CPT codes', fullWidth: false }];
+      steps.push({ icon: 'check', iconChar: '💰', title: 'UHC Commercial: $200/unit', body: 'Flat rate applies to all CPT codes.' });
+    } else {
+      steps.push({ icon: 'warn', iconChar: '📭', title: `CPT ${cptCode} not found for this payer`, body: 'Code may not be contracted or data not on file.' });
+      resultCards = [{ type: 'warn', label: 'Status', value: 'Code not found', sub: 'Verify with payer contract', fullWidth: true }];
+    }
+  }
+
+  renderResults(steps, notes, resultCards);
+}
+
+// ─────────────────────────────────────────────
+// Render
+// ─────────────────────────────────────────────
+
+function renderResults(steps, notes, cards, bcbsRows, billedRate, codeKey) {
+  const el = document.getElementById('results');
+
+  // Decision trail
+  let stepsHTML = steps.map(s => `
+    <div class="step">
+      <div class="step-icon ${s.icon}">${s.iconChar}</div>
+      <div class="step-body">
+        <strong>${s.title}</strong>
+        ${s.body ? `<span>${s.body}</span>` : ''}
+      </div>
+    </div>`).join('');
+
+  let html = `
+    <div class="decision-trail">
+      <h3>Decision Logic</h3>
+      ${stepsHTML}
+    </div>`;
+
+  // BCBS table
+  if (bcbsRows) {
+    html += `<div class="result-card full-width" style="margin-bottom:20px">
+      <div class="card-label">BCBS — All Sub-Plans · ${codeKey}</div>
+      <table class="bcbs-plans-table">
+        <thead><tr><th>Plan</th><th>Per Diem</th><th>Contracted Rate</th></tr></thead>
+        <tbody>`;
+    bcbsRows.forEach(row => {
+      const rateStr = row.rate ? `$${row.rate.toFixed(2)}` : '—';
+      const badge = row.noPerdiem
+        ? '<span class="no-perdiem-badge">No Per Diem</span>'
+        : '<span class="perdiem-badge">Accepted</span>';
+      html += `<tr>
+        <td>${row.label}</td>
+        <td>${badge}</td>
+        <td class="rate-cell">${row.noPerdiem ? '—' : rateStr}</td>
+      </tr>`;
+    });
+    if (billedRate) {
+      html += `<tr><td colspan="2" style="color:var(--gray-400);font-size:12px">AKC Billed Rate</td><td class="rate-cell" style="color:var(--gray-400)">$${billedRate.toFixed(2)}</td></tr>`;
+    }
+    html += `</tbody></table></div>`;
+  }
+
+  // Rate cards
+  if (cards && cards.length) {
+    html += `<div class="result-grid">`;
+    cards.forEach(c => {
+      const cls = c.type === 'highlight' ? 'highlight' : c.type === 'warn' ? 'warn-card' : c.type === 'block' ? 'block-card' : '';
+      html += `<div class="result-card ${cls} ${c.fullWidth ? 'full-width' : ''}">
+        <div class="card-label">${c.label}</div>
+        <div class="card-value">${c.value}</div>
+        ${c.sub ? `<div class="card-sub">${c.sub}</div>` : ''}
+      </div>`;
+    });
+    html += `</div>`;
+  }
+
+  // Notes
+  if (notes.length) {
+    html += `<div class="notes-block">
+      <div class="notes-block-title">Important Notes</div>
+      <ul>${notes.map(n => `<li>${n}</li>`).join('')}</ul>
+    </div>`;
+  }
+
+  el.innerHTML = html;
+  el.classList.add('visible');
+  el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// ─────────────────────────────────────────────
+// Embedded fallback rates (key payers)
+// Used if rates.json is not served (file:// protocol)
+// ─────────────────────────────────────────────
+
+const EMBEDDED_RATES = {
+  payers: {
+    aetna: { label: 'Aetna Commercial', codes: {
+      '932 Adult': { description: 'Full day', billed_rate: 1485.95, contracted_rate: 625.0, paid_rate: null, notes: 'Per Michelle: paying ~33% of billed CPT charges' },
+      '932 Child': { description: 'Full day', billed_rate: 1612.8, contracted_rate: 625.0, paid_rate: null },
+      '931 Adult': { description: 'Partial day', billed_rate: 970.2, contracted_rate: 410.0, paid_rate: null },
+      '931 Child': { description: 'Partial day', billed_rate: 1047.9, contracted_rate: 410.0, paid_rate: null },
+      '92507': { description: 'SP treatment 60m', billed_rate: 348.27, contracted_rate: 76.52, paid_rate: null, paid_note: 'approx 33% of billed charges' },
+      '92508': { description: 'SP group 60m', billed_rate: 348.27, contracted_rate: 36.52, paid_rate: null },
+      '92522': { description: 'SP Production eval 60m', billed_rate: 477.52, contracted_rate: 181.42, paid_rate: null },
+      '92523': { description: 'SP Eval 60m', billed_rate: 477.52, contracted_rate: 181.42, paid_rate: null },
+      '92526': { description: 'Dysphagia Tx 60m', billed_rate: 348.27, contracted_rate: 100.54, paid_rate: null },
+      '92610': { description: 'Swallow Eval 60m', billed_rate: 477.52, contracted_rate: 83.04, paid_rate: null },
+      '96105': { description: 'Aphasia Eval', billed_rate: 477.52, contracted_rate: 96.0, paid_rate: null },
+      '97032': { description: 'Electrical Stim 15m', billed_rate: 87.07, contracted_rate: 12.33, paid_rate: null },
+      '97035': { description: 'Ultrasound 15m', billed_rate: 87.07, contracted_rate: 12.28, paid_rate: null },
+      '97110': { description: 'Therapeutic Ex 15m', billed_rate: 87.07, contracted_rate: 25.15, paid_rate: null },
+      '97112': { description: 'Neuromuscular Re-ed 15m', billed_rate: 87.07, contracted_rate: 28.85, paid_rate: null },
+      '97116': { description: 'Gait Training 15m', billed_rate: 87.07, contracted_rate: 25.15, paid_rate: null },
+      '97140': { description: 'Manual therapy 15m', billed_rate: 87.07, contracted_rate: 23.18, paid_rate: null },
+    }},
+    aetna_medicare: { label: 'Aetna Medicare', codes: {
+      '932 Adult': { description: 'Full day', billed_rate: 1485.95, contracted_rate: 650.0 },
+      '931 Adult': { description: 'Partial day', billed_rate: 970.2, contracted_rate: 410.0 },
+      '92507': { description: 'SP treatment 60m', billed_rate: 348.27, contracted_rate: 80.16, paid_rate: 80.16 },
+      '92508': { description: 'SP group 60m', billed_rate: 348.27, contracted_rate: 25.08, paid_rate: 25.08 },
+      '92522': { description: 'SP Production eval 60m', billed_rate: 477.52, contracted_rate: 116.18, paid_rate: 116.18 },
+      '92523': { description: 'SP Eval 60m', billed_rate: 477.52, contracted_rate: 238.7, paid_rate: 238.7 },
+      '92526': { description: 'Dysphagia Tx 60m', billed_rate: 348.27, contracted_rate: 88.27, paid_rate: 88.27 },
+      '92610': { description: 'Swallow Eval 60m', billed_rate: 477.52, contracted_rate: 88.88, paid_rate: 88.88 },
+      '96105': { description: 'Aphasia Eval', billed_rate: 477.52, contracted_rate: 100.46, paid_rate: 100.46 },
+      '97032': { description: 'Electrical Stim 15m', billed_rate: 87.07, contracted_rate: 15.22, paid_rate: 15.22 },
+      '97110': { description: 'Therapeutic Ex 15m', billed_rate: 87.07, contracted_rate: 30.66, paid_rate: 30.66 },
+    }},
+    bcbs: { label: 'BCBS', codes: {
+      '932 Adult': { description: 'Full day', billed_rate: 1485.95, sub_plans: { bcbs_kc: 817.27, bcbs_ooa: 1188.76, bcbs_pcb: 817.27, bcbs_bc: 683.54, bcbs_teamsters: null, bcbs_federal: null }},
+      '932 Child': { description: 'Full day', billed_rate: 1612.8, sub_plans: { bcbs_kc: 887.04, bcbs_ooa: 1290.24, bcbs_pcb: 887.04, bcbs_bc: 741.89, bcbs_teamsters: null, bcbs_federal: null }},
+      '931 Adult': { description: 'Partial day', billed_rate: 970.2, sub_plans: { bcbs_kc: 533.61, bcbs_ooa: 776.16, bcbs_pcb: 533.61, bcbs_bc: 446.29, bcbs_teamsters: null, bcbs_federal: null }},
+      '931 Child': { description: 'Partial day', billed_rate: 1047.9, sub_plans: { bcbs_kc: 576.34, bcbs_ooa: 838.32, bcbs_pcb: 576.34, bcbs_bc: 265.12, bcbs_teamsters: null, bcbs_federal: null }},
+      '92507': { description: 'SP treatment 60m', billed_rate: 348.27, sub_plans: { bcbs_kc: 191.55, bcbs_ooa: 278.62, bcbs_pcb: 191.55, bcbs_bc: 160.2, bcbs_teamsters: 278.62, bcbs_federal: 191.55 }},
+      '92508': { description: 'SP group 60m', billed_rate: 348.27, sub_plans: { bcbs_kc: 191.55, bcbs_ooa: 278.62, bcbs_pcb: 191.55, bcbs_bc: 160.2, bcbs_teamsters: 278.62, bcbs_federal: 191.55 }},
+      '92522': { description: 'SP Production eval 60m', billed_rate: 477.52, sub_plans: { bcbs_kc: 262.64, bcbs_ooa: 382.02, bcbs_pcb: 262.64, bcbs_bc: 219.66, bcbs_teamsters: 382.02, bcbs_federal: 262.64 }},
+      '92523': { description: 'SP Eval 60m', billed_rate: 477.52, sub_plans: { bcbs_kc: 262.64, bcbs_ooa: 382.02, bcbs_pcb: 262.64, bcbs_bc: 219.66, bcbs_teamsters: 382.02, bcbs_federal: 262.64 }},
+      '97110': { description: 'Therapeutic Ex 15m', billed_rate: 87.07, sub_plans: { bcbs_kc: 47.89, bcbs_ooa: 69.66, bcbs_pcb: 47.89, bcbs_bc: 40.05, bcbs_teamsters: 69.66, bcbs_federal: 47.89 }},
+      '97112': { description: 'Neuromuscular Re-ed 15m', billed_rate: 87.07, sub_plans: { bcbs_kc: 47.89, bcbs_ooa: 69.66, bcbs_pcb: 47.89, bcbs_bc: 40.05, bcbs_teamsters: 69.66, bcbs_federal: 47.89 }},
+      '97140': { description: 'Manual therapy 15m', billed_rate: 87.07, sub_plans: { bcbs_kc: 47.89, bcbs_ooa: 69.66, bcbs_pcb: 47.89, bcbs_bc: 40.05, bcbs_teamsters: 69.66, bcbs_federal: 47.89 }},
+      '97161': { description: 'PT eval/Low 60m', billed_rate: 477.52, sub_plans: { bcbs_kc: 262.64, bcbs_ooa: 382.02, bcbs_pcb: 262.64, bcbs_bc: 219.66, bcbs_teamsters: 382.02, bcbs_federal: 262.64 }},
+      '97165': { description: 'OT Eval/Low 60m', billed_rate: 477.52, sub_plans: { bcbs_kc: 262.64, bcbs_ooa: 382.02, bcbs_pcb: 262.64, bcbs_bc: 219.66, bcbs_teamsters: 382.02, bcbs_federal: 262.64 }},
+    }},
+    bcbs_medicare_advantage: { label: 'BCBS Medicare Advantage', codes: {
+      '92507': { description: 'SP treatment 60m', billed_rate: 348.27, contracted_rate: 80.16, paid_rate: 80.16 },
+      '92508': { description: 'SP group 60m', billed_rate: 348.27, contracted_rate: 25.08, paid_rate: 25.08 },
+      '92522': { description: 'SP Production eval 60m', billed_rate: 477.52, contracted_rate: 116.18, paid_rate: 116.18 },
+      '92523': { description: 'SP Eval 60m', billed_rate: 477.52, contracted_rate: 238.7, paid_rate: 238.7 },
+      '97110': { description: 'Therapeutic Ex 15m', billed_rate: 87.07, contracted_rate: 30.66, paid_rate: 30.66 },
+      '97112': { description: 'Neuromuscular Re-ed 15m', billed_rate: 87.07, contracted_rate: 34.1, paid_rate: 34.1 },
+      '97140': { description: 'Manual therapy 15m', billed_rate: 87.07, contracted_rate: 23.18, paid_rate: 23.18 },
+    }},
+    cigna_commercial: { label: 'CIGNA Commercial', codes: {
+      '932 Adult': { description: 'Full day', billed_rate: 1485.95, contracted_rate: null, paid_rate: null },
+      '932 Child': { description: 'Full day', billed_rate: 1612.8, contracted_rate: null, paid_rate: null },
+      '931 Adult': { description: 'Partial day', billed_rate: 970.2, contracted_rate: null, paid_rate: null },
+      '92507': { description: 'SP treatment 60m', billed_rate: 348.27, contracted_rate: 261.2, paid_rate: 261.2 },
+      '92508': { description: 'SP group 60m', billed_rate: 348.27, contracted_rate: 261.2, paid_rate: 261.2 },
+      '92522': { description: 'SP Production eval 60m', billed_rate: 477.52, contracted_rate: 358.14, paid_rate: 358.14 },
+      '92523': { description: 'SP Eval 60m', billed_rate: 477.52, contracted_rate: 358.14, paid_rate: 358.14 },
+      '97110': { description: 'Therapeutic Ex 15m', billed_rate: 87.07, contracted_rate: 65.3, paid_rate: 65.3 },
+      '97112': { description: 'Neuromuscular Re-ed 15m', billed_rate: 87.07, contracted_rate: 65.3, paid_rate: 65.3 },
+      '97161': { description: 'PT eval/Low 60m', billed_rate: 477.52, contracted_rate: 358.14, paid_rate: 358.14 },
+      '97165': { description: 'OT Eval/Low 60m', billed_rate: 477.52, contracted_rate: 358.14, paid_rate: 358.14 },
+    }},
+    healthy_blue_ks: { label: 'Healthy Blue KS', codes: {
+      '932 Adult': { description: 'Full day', billed_rate: 1485.95, contracted_rate: 650.0 },
+      '932 Child': { description: 'Full day', billed_rate: 1612.8, contracted_rate: 650.0 },
+      '931 Adult': { description: 'Partial day', billed_rate: 970.2, contracted_rate: 325.0 },
+      '931 Child': { description: 'Partial day', billed_rate: 1047.9, contracted_rate: 325.0 },
+    }},
+    healthy_blue_mo: { label: 'Healthy Blue MO', codes: {
+      '932 Adult': { description: 'Full day', billed_rate: 1485.95, contracted_rate: 625.0, paid_rate: 625.0 },
+      '932 Child': { description: 'Full day', billed_rate: 1612.8, contracted_rate: 625.0, paid_rate: 625.0 },
+      '931 Adult': { description: 'Partial day', billed_rate: 970.2, contracted_rate: 325.0, paid_rate: 325.0 },
+      '931 Child': { description: 'Partial day', billed_rate: 1047.9, contracted_rate: 325.0, paid_rate: 325.0 },
+      '92507': { description: 'SP treatment 60m', billed_rate: 348.27, contracted_rate: 65.67, paid_rate: 65.67 },
+      '92508': { description: 'SP group 60m', billed_rate: 348.27, contracted_rate: 20.31, paid_rate: 20.31 },
+      '92522': { description: 'SP Production eval 60m', billed_rate: 477.52, contracted_rate: 95.58, paid_rate: 95.58 },
+      '92523': { description: 'SP Eval 60m', billed_rate: 477.52, contracted_rate: 194.47, paid_rate: 194.47 },
+      '97032': { description: 'Electrical Stim 15m', billed_rate: 87.07, contracted_rate: 12.5, paid_rate: 12.5 },
+      '97035': { description: 'Ultrasound 15m', billed_rate: 87.07, contracted_rate: 12.18, paid_rate: 12.18 },
+      '97110': { description: 'Therapeutic Ex 15m', billed_rate: 87.07, contracted_rate: 25.25, paid_rate: 25.25 },
+    }},
+    medicare: { label: 'Medicare', codes: {
+      '92507': { description: 'SP treatment 60m', billed_rate: 348.27, contracted_rate: 80.16 },
+      '92508': { description: 'SP group 60m', billed_rate: 348.27, contracted_rate: 25.08 },
+      '92522': { description: 'SP Production eval 60m', billed_rate: 477.52, contracted_rate: 116.18 },
+      '92523': { description: 'SP Eval 60m', billed_rate: 477.52, contracted_rate: 238.7 },
+      '92526': { description: 'Dysphagia Tx 60m', billed_rate: 348.27, contracted_rate: 88.27 },
+      '92610': { description: 'Swallow Eval 60m', billed_rate: 477.52, contracted_rate: 88.88 },
+      '96105': { description: 'Aphasia Eval', billed_rate: 477.52, contracted_rate: 100.46 },
+      '97032': { description: 'Electrical Stim 15m', billed_rate: 87.07, contracted_rate: 15.22 },
+      '97035': { description: 'Ultrasound 15m', billed_rate: 87.07, contracted_rate: 14.81 },
+      '97110': { description: 'Therapeutic Ex 15m', billed_rate: 87.07, contracted_rate: 30.66 },
+      '97112': { description: 'Neuromuscular Re-ed 15m', billed_rate: 87.07, contracted_rate: 34.1 },
+      '97113': { description: 'Aquatic Therapy 15m', billed_rate: 119.39, contracted_rate: 38.75 },
+      '97116': { description: 'Gait Training 15m', billed_rate: 87.07, contracted_rate: 30.66 },
+      '97124': { description: 'Massage 15m', billed_rate: 87.07, contracted_rate: 31.48 },
+    }},
+    uhc_medicare: { label: 'UHC Medicare', codes: {
+      '92507': { description: 'SP treatment 60m', billed_rate: 348.27, contracted_rate: 80.16 },
+      '92508': { description: 'SP group 60m', billed_rate: 348.27, contracted_rate: 25.08 },
+      '92522': { description: 'SP Production eval 60m', billed_rate: 477.52, contracted_rate: 116.18 },
+      '92523': { description: 'SP Eval 60m', billed_rate: 477.52, contracted_rate: 238.7 },
+      '97032': { description: 'Electrical Stim 15m', billed_rate: 87.07, contracted_rate: 15.22 },
+      '97110': { description: 'Therapeutic Ex 15m', billed_rate: 87.07, contracted_rate: 30.66 },
+    }},
+    uhc_commercial: { label: 'UHC Commercial', codes: {} },
+    uhc_community_ks: { label: 'UHC Community Plan KS', codes: {
+      '932 Adult': { description: 'Full day', billed_rate: 1485.95, contracted_rate: 680.0 },
+      '932 Child': { description: 'Full day', billed_rate: 1612.8, contracted_rate: 680.0 },
+      '931 Adult': { description: 'Partial day', billed_rate: 970.2, contracted_rate: 457.0 },
+      '931 Child': { description: 'Partial day', billed_rate: 1047.9, contracted_rate: 457.0 },
+    }},
+    uhc_community_mo: { label: 'UHC Community Plan MO', codes: {
+      '932 Adult': { description: 'Full day', billed_rate: 1485.95, contracted_rate: 625.0 },
+      '932 Child': { description: 'Full day', billed_rate: 1612.8, contracted_rate: 625.0 },
+      '931 Adult': { description: 'Partial day', billed_rate: 970.2, contracted_rate: 325.0 },
+      '931 Child': { description: 'Partial day', billed_rate: 1047.9, contracted_rate: 325.0 },
+    }},
+    home_state: { label: 'Home State Health Plan', codes: {
+      '932 Adult': { description: 'Full day', billed_rate: 1485.95, contracted_rate: 650.0 },
+      '932 Child': { description: 'Full day', billed_rate: 1612.8, contracted_rate: 650.0 },
+      '931 Adult': { description: 'Partial day', billed_rate: 970.2, contracted_rate: 450.0 },
+      '931 Child': { description: 'Partial day', billed_rate: 1047.9, contracted_rate: 450.0 },
+    }},
+    tricare: { label: 'TriCare', codes: {
+      '92507': { description: 'SP treatment 60m', billed_rate: 348.27, paid_rate: 73.37 },
+      '92508': { description: 'SP group 60m', billed_rate: 348.27, paid_rate: 22.95 },
+      '92523': { description: 'SP Eval 60m', billed_rate: 477.52, paid_rate: 200.38 },
+      '92526': { description: 'Dysphagia Tx 60m', billed_rate: 348.27, paid_rate: 80.8 },
+    }},
+    humana_commercial: { label: 'Humana Commercial', codes: {
+      '932 Adult': { description: 'Full day', billed_rate: 1485.95, contracted_rate: null },
+      '931 Adult': { description: 'Partial day', billed_rate: 970.2, contracted_rate: null },
+    }},
+    humana_medicare: { label: 'Humana Medicare', codes: {} },
+    kansas_medicaid: { label: 'Kansas Medicaid', codes: {} },
+    missouri_medicaid: { label: 'Missouri Medicaid', codes: {} },
+    cigna_medicare_adv: { label: 'CIGNA Medicare Advantage', codes: {} },
+    work_comp: { label: 'Work Comp', codes: {
+      '932 Adult': { description: 'Full day', billed_rate: 1485.95 },
+      '931 Adult': { description: 'Partial day', billed_rate: 970.2 },
+    }},
+  }
+};
+
+// ─────────────────────────────────────────────
+// Boot
+// ─────────────────────────────────────────────
+loadData();
+</script>
+
+</body>
+</html>
